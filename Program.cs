@@ -7,16 +7,26 @@ class Program
     //    - символа нет в таблице (пробел, дефис, цифра, латинская буква) → сам символ строкой: '-' → "-".
     static string LatinLetter(char c)
     {
-        // TODO: напишите решение здесь
-        return "";
+        char lower = char.ToLowerInvariant(c);
+        int index = Alphabet.Cyrillic.IndexOf(lower);
+        if (index == -1)
+            return c.ToString();
+
+        string latin = Alphabet.Latin[index];
+        if (c != lower && latin.Length > 0)
+            return char.ToUpperInvariant(latin[0]) + latin.Substring(1);
+
+        return latin;
     }
 
     // 2) Вся строка латиницей: каждый символ через LatinLetter.
     // Пример: "Ахметова Айгерим Болатқызы" → "Akhmetova Aigerim Bolatkyzy"
     static string ToLatin(string text)
     {
-        // TODO: напишите решение здесь
-        return "";
+        var sb = new System.Text.StringBuilder();
+        foreach (char c in text)
+            sb.Append(LatinLetter(c));
+        return sb.ToString();
     }
 
     // 3) Фамилии (первые слова ФИО) кириллицей разные, а латиницей одинаковые.
@@ -24,8 +34,14 @@ class Program
     //         "Ким Анна Сергеевна" и "Ким Алексей Викторович" → false (фамилии одинаковые и кириллицей)
     static bool SameInLatin(string fullName1, string fullName2)
     {
-        // TODO: напишите решение здесь
-        return false;
+        string[] parts1 = fullName1.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string[] parts2 = fullName2.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts1.Length == 0 || parts2.Length == 0)
+            return false;
+
+        string surname1 = parts1[0];
+        string surname2 = parts2[0];
+        return surname1 != surname2 && ToLatin(surname1) == ToLatin(surname2);
     }
 
     // 4) Выведите все пары студентов из names, для которых SameInLatin = true, по одной строке:
@@ -33,7 +49,17 @@ class Program
     //    Каждую пару один раз: names[i] и names[j] при i < j, в порядке списка.
     static void PrintSameInLatin(string[] names)
     {
-        // TODO: напишите решение здесь
+        for (int i = 0; i < names.Length; i++)
+        {
+            for (int j = i + 1; j < names.Length; j++)
+            {
+                if (SameInLatin(names[i], names[j]))
+                {
+                    string surname = names[i].Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
+                    Console.WriteLine($"{names[i]} и {names[j]}: {ToLatin(surname)}");
+                }
+            }
+        }
     }
 
     static void Main(string[] args)
